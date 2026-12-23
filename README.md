@@ -1,5 +1,24 @@
 # Final Naukri Bot
 
+> [!NOTE]
+> **Why I built this**
+>
+> This is probably the only part of this repo that isn't AI slop.
+>
+> I never really wanted to work for a company or grind for a paycheck. I just wanted to wake up, get a tennis session in, come back, and play video games. Problem is, tennis is expensive, and RAM prices right now won't let me build a gaming rig. So yeah — time to bounce back into the workforce.
+>
+> And that means dealing with the grueling, soul-crushing pain of applying to jobs, knowing 99% of them get auto-rejected by AI or ATS anyway. Putting myself through that torture manually on Naukri made zero sense, so I automated it. Ironically, I also found out Naukri caps you at 50 applications a day.
+>
+> So here's what this repo actually does: it logs you in, scrapes jobs posted in the last 24 hours that fit your profile, and runs them through an LLM to score and shortlist the **top 50** jobs that apply directly on Naukri (plus up to **250** external company-site listings). Then a worker goes through those 50 Naukri jobs and applies.
+>
+> Nothing on Naukri is a true "one-click apply" anymore — half of them pop open a side drawer with non-generic screening questions. For those, it uses deterministic rules first and then a Gemini API key (got mine free with Reliance Jio, plenty of quota for daily runs), with a local Ollama fallback so you can pick whatever model fits your machine. A 4B model (`qwen3.5:4b`) ran smoothly on my laptop, so that's the default.
+>
+> Technical docs are down below — feel free to run it locally. One heads-up: I'd advise against running this on a random US/EU EC2 box. A VPS *inside India* might work fine, but if your login IP jumps outside India, Naukri will likely block the login and restrict your account. Also, this isn't faking HTTP requests; it runs a real persistent Playwright Chromium session inside Docker (with noVNC when OTP/CAPTCHA pops up).
+>
+> PRs, suggestions, and fixes are more than welcome — we're all in this struggle together.
+
+---
+
 Unified, modular Dockerized Naukri automation running in a single container (`network_mode: host`) with one persistent Playwright Chromium profile (`auth/browser-profile` serialized by `data/browser.lock`), SQLite WAL storage (`data/naukri.db`), and a localhost-only 5-tab FastAPI dashboard (`http://127.0.0.1:8000`).
 
 ## Features & Architecture
