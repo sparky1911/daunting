@@ -1,0 +1,14 @@
+.env
+.git
+__pycache__/
+*.pyc
+auth/
+logs/
+artifacts/
+data/*.db*
+data/*.bak
+data/*.lock
+data/daily-*
+data/rag_cache.json
+data/settings.json
+data/login_check.json

@@ -1,0 +1,16 @@
+services:
+  naukri-bot:
+    build: .
+    container_name: final-naukri-bot
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - .env
+    environment:
+      TZ: Asia/Kolkata
+      DISPLAY: ":99"
+    volumes:
+      - ./auth:/app/auth
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./artifacts:/app/artifacts

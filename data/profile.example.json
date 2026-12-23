@@ -1,0 +1,39 @@
+{
+  "name": "Your Name",
+  "total_experience_years": 3.0,
+  "notice_period_days": 0,
+  "notice_period_label": "Immediate / Available now",
+  "current_ctc_lpa": 18.0,
+  "current_fixed_ctc_lpa": 14.0,
+  "expected_ctc_lpa": 20.0,
+  "min_fixed_ctc_lpa": 16.0,
+  "employment_status_note": "Available immediately.",
+  "current_location": "Bengaluru",
+  "github_url": "https://github.com/your-username",
+  "linkedin_url": "https://www.linkedin.com/in/your-username/",
+  "education": "B.Tech in Computer Science",
+  "constraints": {
+    "willing_to_relocate_outside_preferred": true,
+    "willing_5_day_work_week": true,
+    "willing_6_day_work_week": false,
+    "willing_night_shifts": true
+  },
+  "skills_years": {
+    "go": 3.0,
+    "python": 3.0,
+    "aws": 3.0,
+    "docker": 3.0,
+    "kubernetes": 2.0,
+    "react": 2.0
+  },
+  "resume_highlights": [
+    "Built scalable backend microservices in Go and Python/FastAPI on AWS.",
+    "Designed Redis caching and Kafka event pipelines."
+  ],
+  "github_projects": [
+    "Example Project: Description of relevant open-source work."
+  ],
+  "faq_overrides": {
+    "work authorization": "Indian Citizen"
+  }
+}

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Final Naukri Bot</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body><main>
+<div class="top">
+  <div><h1>Final Naukri Bot</h1><div class="muted">09:00 Updater + Scraper · 21:00 Fallback Updater · 00:00 Applier · Asia/Kolkata</div></div>
+  <div class="actions"><span class="pill" id="deps-pill" style="cursor:pointer" onclick="switchTab('deps')">Deps: …</span><span class="pill" id="task-status">Idle</span><span class="pill" id="updated">Loading…</span><button onclick="refresh()">Refresh</button></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="updater" onclick="switchTab('updater')">1. Profile Updater</button>
+  <button class="tab" data-tab="scraper" onclick="switchTab('scraper')">2. Job Scraper</button>
+  <button class="tab" data-tab="applier" onclick="switchTab('applier')">3. Applier &amp; Review <span id="review-badge" class="pill">0</span></button>
+  <button class="tab" data-tab="deps" onclick="switchTab('deps')">4. Dependencies <span id="deps-badge" class="pill">…</span></button>
+  <button class="tab" data-tab="settings" onclick="switchTab('settings')">5. Settings</button>
+</div>
+
+<!-- TAB 1: PROFILE UPDATER -->
+<section id="view-updater" class="view active">
+  <div class="grid">
+    <div class="card"><div class="label">Total updater runs</div><div class="metric" id="u-total">—</div></div>
+    <div class="card"><div class="label">Successful</div><div class="metric success" id="u-success">—</div></div>
+    <div class="card"><div class="label">Failed / Missed</div><div class="metric failed" id="u-failed">—</div></div>
+    <div class="card"><div class="label">Last run</div><div class="metric" style="font-size:15px" id="u-last">—</div></div>
+  </div>
+  <div class="panel"><h2>30-day updater calendar</h2><div id="calendar" class="calendar"></div></div>
+  <div class="panel">
+    <div class="top" style="margin-bottom:12px">
+      <h2 style="margin:0">Updater execution history</h2>
+      <div class="actions"><button class="run-btn" onclick="triggerTask('/api/actions/updater', 'Re-run Updater')">Re-run Updater</button></div>
+    </div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Time</th><th>Status</th><th>Summary</th><th>Artifacts</th></tr></thead><tbody id="u-runs"></tbody></table></div>
+  </div>
+  <div class="panel"><h2>Latest automation log</h2><pre id="log">Loading…</pre></div>
+</section>
+
+<!-- TAB 2: JOB SCRAPER -->
+<section id="view-scraper" class="view">
+  <div class="grid">
+    <div class="card"><div class="label">Total scraped</div><div class="metric" id="s-total">—</div></div>
+    <div class="card"><div class="label">Naukri Apply Heap</div><div class="metric success" id="s-easy">—</div></div>
+    <div class="card"><div class="label">External Sites Heap</div><div class="metric COMPANY_SITE" id="s-comp">—</div></div>
+    <div class="card"><div class="label">Pending / Applied Today</div><div class="metric PENDING" id="s-pending">—</div></div>
+  </div>
+  <div class="panel">
+    <div class="top" style="margin-bottom:8px">
+      <div>
+        <h2 style="margin:0">Filtering Strictness Dial <span class="pill" id="strictness-pill">2 · Balanced</span></h2>
+        <div class="muted" id="strictness-desc" style="margin-top:4px">Default two-stage filter: keeps Go, Python, Full-Stack, DevOps/Cloud &amp; AI roles (&le;4 min yrs).</div>
+      </div>
+      <div class="actions"><button class="run-btn ghost" onclick="refilterQueue()">Re-filter Queue</button></div>
+    </div>
+    <div class="dial">
+      <button type="button" class="dial-stop" data-level="1" onclick="setStrictness(1)"><strong>1 · Lenient</strong><small>Wide net: drops QA, SAP, PHP, DBA &amp; Freshers only.</small></button>
+      <button type="button" class="dial-stop" data-level="2" onclick="setStrictness(2)"><strong>2 · Balanced</strong><small>Default: drops niche stacks &amp; 5+ yr roles.</small></button>
+      <button type="button" class="dial-stop" data-level="3" onclick="setStrictness(3)"><strong>3 · Focused</strong><small>Core stacks: Go, Python, Cloud/K8s, Applied AI.</small></button>
+      <button type="button" class="dial-stop" data-level="4" onclick="setStrictness(4)"><strong>4 · Laser Strict</strong><small>High-conviction Go, Python backend or AI only.</small></button>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="top" style="margin-bottom:12px">
+      <h2 style="margin:0">Scraped jobs</h2>
+      <div class="actions">
+        <button class="run-btn" onclick="triggerTask('/api/actions/scrape', 'Job Scraper')">Run Scraper</button>
+        <button class="danger" onclick="flushOldJobs()">Flush &gt;3d Jobs</button>
+        <input type="text" id="s-filter-text" placeholder="Filter title/company..." oninput="renderScraperTable()">
+        <select id="s-filter-type" onchange="renderScraperTable()">
+          <option value="">All types</option>
+          <option value="NAUKRI_EASY_APPLY">NAUKRI_EASY_APPLY</option>
+          <option value="COMPANY_SITE">COMPANY_SITE</option>
+          <option value="WALK_IN">WALK_IN</option>
+          <option value="ALREADY_APPLIED">ALREADY_APPLIED</option>
+          <option value="EXPIRED_OR_CLOSED">EXPIRED_OR_CLOSED</option>
+          <option value="UNKNOWN">UNKNOWN</option>
+        </select>
+        <select id="s-filter-status" onchange="renderScraperTable()">
+          <option value="">All apply statuses</option>
+          <option value="PENDING">PENDING</option>
+          <option value="APPLIED_QA">APPLIED_QA</option>
+          <option value="DIRECT_APPLIED">DIRECT_APPLIED</option>
+          <option value="NEEDS_HUMAN">NEEDS_HUMAN</option>
+          <option value="FAILED">FAILED</option>
+          <option value="SKIPPED_IRRELEVANT">SKIPPED_IRRELEVANT</option>
+          <option value="SKIPPED_WALK_IN">SKIPPED_WALK_IN</option>
+          <option value="ALREADY_APPLIED">ALREADY_APPLIED</option>
+          <option value="EXPIRED_OR_CLOSED">EXPIRED_OR_CLOSED</option>
+          <option value="SKIPPED_COMPANY_SITE">SKIPPED_COMPANY_SITE</option>
+        </select>
+        <select id="s-sort" onchange="renderScraperTable()">
+          <option value="newest">Sort: Newest</option>
+          <option value="fit">Sort: Best Fit Score</option>
+        </select>
+        <select id="s-heap-view" onchange="onHeapViewChange()">
+          <option value="">View: All</option>
+          <option value="naukri">Heap 1: Naukri Apply</option>
+          <option value="external">Heap 2: External Sites</option>
+        </select>
+      </div>
+    </div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Title</th><th>Company</th><th>Fit</th><th>Type</th><th>Apply Status</th><th>Scraped At</th><th>Link</th></tr></thead><tbody id="s-jobs"></tbody></table></div>
+  </div>
+</section>
+
+<!-- TAB 3: APPLIER & REVIEW QUESTIONS -->
+<section id="view-applier" class="view">
+  <div class="grid">
+    <div class="card"><div class="label">Applied (Q&amp;A)</div><div class="metric success" id="a-qa">—</div></div>
+    <div class="card"><div class="label">Direct Applied</div><div class="metric success" id="a-direct">—</div></div>
+    <div class="card"><div class="label">Needs Human / Failed</div><div class="metric failed" id="a-fail">—</div></div>
+    <div class="card"><div class="label">Uncertain Questions</div><div class="metric PENDING" id="a-rev">—</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>Uncertain questions to confirm (updates profile.json faq_overrides)</h2>
+    <div id="review-list"><div class="empty">No pending review questions.</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="top" style="margin-bottom:12px">
+      <h2 style="margin:0">Recent application attempts</h2>
+      <div class="actions">
+        <button class="run-btn" onclick="triggerTask('/api/actions/apply', 'Applier')">Run Applier</button>
+        <button class="run-btn ghost" onclick="triggerTask('/api/actions/rerun-failed', 'Re-run Failed')">Re-run Still-Failed</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Job</th><th>Status</th><th>Category / Message</th><th>Updated</th><th>Actions</th></tr></thead><tbody id="a-apps"></tbody></table></div>
+  </div>
+
+  <div class="panel">
+    <h2>Recent Q&amp;A audit log</h2>
+    <div style="overflow-x:auto"><table><thead><tr><th>Job</th><th>Question</th><th>Answer</th><th>Source / Conf</th></tr></thead><tbody id="a-qalog"></tbody></table></div>
+  </div>
+</section>
+
+<!-- TAB 4: SYSTEM & DEPENDENCIES -->
+<section id="view-deps" class="view">
+  <div class="grid">
+    <div class="card"><div class="label">Ready</div><div class="metric success" id="d-ok">—</div></div>
+    <div class="card"><div class="label">Warnings</div><div class="metric PENDING" id="d-warn">—</div></div>
+    <div class="card"><div class="label">Errors / Blocking</div><div class="metric failed" id="d-err">—</div></div>
+    <div class="card"><div class="label">Last checked</div><div class="metric" style="font-size:15px" id="d-at">—</div></div>
+  </div>
+  <div class="panel">
+    <div class="top" style="margin-bottom:12px">
+      <h2 style="margin:0">Runtime &amp; Authentication Dependencies</h2>
+      <div class="actions">
+        <button class="run-btn" onclick="triggerTask('/api/actions/check-login', 'Naukri Login Check')">Verify Login Live</button>
+        <button class="ghost" onclick="refreshDependencies(true)">Re-check All (Live)</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Dependency</th><th>Status</th><th>Details / Action Required</th></tr></thead><tbody id="d-list"></tbody></table></div>
+  </div>
+</section>
+
+<!-- TAB 5: SETTINGS & API KEYS -->
+<section id="view-settings" class="view">
+  <div class="panel">
+    <div class="top" style="margin-bottom:12px">
+      <div>
+        <h2 style="margin:0">Runtime Settings &amp; API Keys</h2>
+        <div class="muted">Persisted in <code>data/settings.json</code> (0600). Takes effect immediately for UI actions &amp; cron jobs without rebuilding Docker.</div>
+      </div>
+      <div class="actions">
+        <span class="pill" id="cfg-save-status">Loaded</span>
+        <button type="button" class="ghost" onclick="loadSettingsForm(true)">Reload</button>
+        <button type="button" onclick="saveSettingsForm()">Save Settings</button>
+      </div>
+    </div>
+  </div>
+  <div id="settings-panels"><div class="empty">Loading settings…</div></div>
+</section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

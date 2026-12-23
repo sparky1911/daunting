@@ -1,0 +1,24 @@
+# Secrets & runtime environment overrides
+.env
+.env.*
+!.env.example
+
+# Persistent browser cookies & session data (DO NOT COMMIT)
+auth/
+
+# Runtime SQLite DB, personal profile/resume, cached embeddings, and daily state locks
+data/*
+!data/profile.example.json
+
+# Runtime logs & failure artifacts (screenshots / DOM dumps)
+logs/
+artifacts/
+
+# Python caches & temporary files
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+*.tmp
+*.bak
+.DS_Store
